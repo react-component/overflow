@@ -169,7 +169,11 @@ function Overflow<ItemType = any>(
       if (typeof itemKey === 'function') {
         return itemKey(item);
       }
-      return (itemKey && (item as any)?.[itemKey as keyof any]) ?? index;
+      return (
+        (itemKey !== undefined && itemKey !== null
+          ? (item as any)?.[itemKey as keyof any]
+          : undefined) ?? index
+      );
     },
     [itemKey],
   );

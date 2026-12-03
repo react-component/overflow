@@ -1,6 +1,6 @@
 {
   "name": "@rc-component/overflow",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "📦 Auto-collapse React layout primitive for rendering visible items and overflow indicators.",
   "keywords": [
     "react",

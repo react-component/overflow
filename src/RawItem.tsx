@@ -3,11 +3,10 @@ import { clsx } from 'clsx';
 import Item from './Item';
 import { OverflowContext } from './context';
 
-export type ComponentType =
-  | React.ComponentType<any>
-  | React.ForwardRefExoticComponent<any>
-  | React.FC<any>
-  | keyof HTMLElementTagNameMap;
+// `React.ReactHTML` was removed in @types/react 19, while `keyof HTMLElementTagNameMap`
+// requires the consumer to include the DOM lib. `React.ElementType` covers intrinsic
+// tags plus function/class/forwardRef components in every supported @types/react range.
+export type ComponentType = React.ElementType;
 
 export interface RawItemProps extends React.HTMLAttributes<any> {
   component?: ComponentType;

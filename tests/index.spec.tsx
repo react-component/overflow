@@ -1,5 +1,6 @@
 import React from 'react';
 import Overflow from '../src';
+import { OverflowContext } from '../src/context';
 import { mount } from './wrapper';
 
 interface ItemType {
@@ -113,6 +114,56 @@ describe('Overflow.Basic', () => {
       );
 
       expect(wrapper.findItems().text()).toEqual('Label 0');
+    });
+    it('supports falsy itemKey 0 and empty string', () => {
+      const errorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+
+      const seenZeroKeys: React.Key[] = [];
+      const KeyReader: React.FC<{
+        target: React.Key[];
+        children: React.ReactNode;
+      }> = ({ target, children }) => {
+        const ctx = React.useContext(OverflowContext);
+        target.push(ctx.itemKey);
+        return <Overflow.Item>{children}</Overflow.Item>;
+      };
+
+      const tupleData: [string, string][] = [
+        ['k-0', 'Label 0'],
+        ['k-1', 'Label 1'],
+      ];
+      mount(
+        <Overflow<[string, string]>
+          data={tupleData}
+          itemKey={0}
+          renderRawItem={item => (
+            <KeyReader target={seenZeroKeys}>{item[1]}</KeyReader>
+          )}
+        />,
+      );
+
+      expect(seenZeroKeys).toEqual(['k-0', 'k-1']);
+
+      const seenEmptyKeys: React.Key[] = [];
+      const emptyKeyData = [
+        { '': 'e-0', label: 'Label 0' },
+        { '': 'e-1', label: 'Label 1' },
+      ];
+      mount(
+        <Overflow<{ '': string; label: string }>
+          data={emptyKeyData}
+          itemKey=""
+          renderRawItem={item => (
+            <KeyReader target={seenEmptyKeys}>{item.label}</KeyReader>
+          )}
+        />,
+      );
+
+      expect(seenEmptyKeys).toEqual(['e-0', 'e-1']);
+      expect(errorSpy).not.toHaveBeenCalled();
+      errorSpy.mockRestore();
     });
   });
 

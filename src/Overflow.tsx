@@ -258,10 +258,11 @@ function Overflow<ItemType = any>(
 
       const len = mergedData.length;
       const lastIndex = len - 1;
+      const hasUnrenderedItems = isResponsive && len < data.length;
 
-      // When data count change to 0, reset this since not loop will reach
+      // The itemWidth hint can leave no rendered items even with non-empty data.
       if (!len) {
-        updateDisplayCount(0, null);
+        updateDisplayCount(hasUnrenderedItems ? -1 : 0, null);
         return;
       }
 
@@ -283,11 +284,11 @@ function Overflow<ItemType = any>(
         totalWidth += currentItemWidth;
 
         if (
-          // Only one means `totalWidth` is the final width
-          (lastIndex === 0 && totalWidth <= mergedContainerWidth) ||
-          // Last two width will be the final width
-          (i === lastIndex - 1 &&
-            totalWidth + getItemWidth(lastIndex)! <= mergedContainerWidth)
+          // Skip the rest width only if the entire data set fits.
+          !hasUnrenderedItems &&
+          ((lastIndex === 0 && totalWidth <= mergedContainerWidth) ||
+            (i === lastIndex - 1 &&
+              totalWidth + getItemWidth(lastIndex)! <= mergedContainerWidth))
         ) {
           // Additional check if match the end
           updateDisplayCount(lastIndex, null);
@@ -299,6 +300,8 @@ function Overflow<ItemType = any>(
             totalWidth - currentItemWidth - suffixWidth + restWidth,
           );
           break;
+        } else if (i === lastIndex && hasUnrenderedItems) {
+          updateDisplayCount(i, totalWidth - suffixWidth + restWidth);
         }
       }
 
@@ -317,6 +320,8 @@ function Overflow<ItemType = any>(
     suffixWidth,
     getKey,
     mergedData,
+    data.length,
+    isResponsive,
   ]);
 
   // ================================ Render ================================

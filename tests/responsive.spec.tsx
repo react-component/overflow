@@ -28,6 +28,39 @@ describe('Overflow.Responsive', () => {
     jest.useRealTimers();
   });
 
+  it.each([
+    [15, 20, 0],
+    [20, 20, 0],
+    [60, 20, 2],
+    [60, 10, 3],
+    [100, 20, 4],
+    [120, 20, 6],
+  ])(
+    'reserves the rest indicator in %ipx with %ipx items and an itemWidth hint',
+    async (width, itemWidth, visible) => {
+      const wrapper = mount(
+        <Overflow<ItemType>
+          data={getData(6)}
+          itemKey="key"
+          renderItem={renderItem}
+          maxCount="responsive"
+          itemWidth={20}
+        />,
+      );
+      await wrapper.initSize(width, itemWidth);
+
+      let shown = 0;
+      wrapper.findItems().forEach(item => {
+        if (item.props().display) shown += 1;
+      });
+      expect(shown).toBe(visible);
+      expect(wrapper.findRest().props().display).toBe(visible < 6);
+      if (visible < 6) {
+        expect(wrapper.findRest().text()).toBe(`+ ${6 - visible} ...`);
+      }
+    },
+  );
+
   it('basic', async () => {
     const wrapper = mount(
       <Overflow<ItemType>

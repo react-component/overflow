@@ -105,8 +105,20 @@ function InternalItem<ItemType>(
   if (responsive) {
     itemNode = (
       <ResizeObserver
-        onResize={({ offsetWidth }) => {
-          internalRegisterSize(offsetWidth);
+        onResize={({ offsetWidth }, element) => {
+          // Only data items have keys. A prefix or suffix can absorb free
+          // flex space as an auto margin, which must not be cached as width.
+          if (itemKey === undefined) {
+            internalRegisterSize(offsetWidth);
+            return;
+          }
+
+          // offsetWidth includes padding and borders, but not margins.
+          const computed =
+            element.ownerDocument.defaultView?.getComputedStyle(element);
+          const left = parseFloat(computed?.marginLeft) || 0;
+          const right = parseFloat(computed?.marginRight) || 0;
+          internalRegisterSize(offsetWidth + left + right);
         }}
         disabled={responsiveDisabled}
       >

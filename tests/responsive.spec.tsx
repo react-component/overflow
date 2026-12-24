@@ -28,6 +28,56 @@ describe('Overflow.Responsive', () => {
     jest.useRealTimers();
   });
 
+  it.each([99, 100])('includes horizontal margins at width %i', async width => {
+    const wrapper = mount(
+      <Overflow<ItemType>
+        data={getData(4)}
+        itemKey="key"
+        maxCount="responsive"
+        renderRawItem={item => (
+          <Overflow.Item style={{ marginLeft: 1.5, marginRight: 3.5 }}>
+            {item.label}
+          </Overflow.Item>
+        )}
+      />,
+    );
+
+    // Each item occupies 25px. At 99px only three and the 20px rest indicator fit.
+    await wrapper.initSize(width, 20);
+    expect(wrapper.findItems().at(3).props().display).toBe(width === 100);
+    expect(wrapper.findRest().props().display).toBe(width === 99);
+  });
+
+  it('does not reserve flex free space as a fixed prefix width', async () => {
+    const wrapper = mount(
+      <Overflow<ItemType>
+        data={getData(4)}
+        itemKey="key"
+        renderItem={renderItem}
+        prefix="Prefix"
+        maxCount="responsive"
+      />,
+    );
+    const getStyle = window.getComputedStyle.bind(window);
+    const spy = jest
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation(el => {
+        const style = getStyle(el);
+        if (el.classList.contains('rc-overflow-item-prefix')) {
+          // A flex auto margin can resolve to the spare space before items appear.
+          Object.defineProperty(style, 'marginLeft', { value: '120px' });
+        }
+        return style;
+      });
+    try {
+      await wrapper.initSize(140, 20);
+      expect(wrapper.findItems().at(3).props().display).toBeTruthy();
+      expect(wrapper.findRest().props().display).toBeFalsy();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('basic', async () => {
     const wrapper = mount(
       <Overflow<ItemType>

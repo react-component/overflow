@@ -106,6 +106,13 @@ function InternalItem<ItemType>(
     itemNode = (
       <ResizeObserver
         onResize={({ offsetWidth }, element) => {
+          // Only data items have keys. A prefix or suffix can absorb free
+          // flex space as an auto margin, which must not be cached as width.
+          if (itemKey === undefined) {
+            internalRegisterSize(offsetWidth);
+            return;
+          }
+
           // offsetWidth includes padding and borders, but not margins.
           const computed =
             element.ownerDocument.defaultView?.getComputedStyle(element);

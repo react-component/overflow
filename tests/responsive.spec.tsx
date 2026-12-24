@@ -48,6 +48,36 @@ describe('Overflow.Responsive', () => {
     expect(wrapper.findRest().props().display).toBe(width === 99);
   });
 
+  it('does not reserve flex free space as a fixed prefix width', async () => {
+    const wrapper = mount(
+      <Overflow<ItemType>
+        data={getData(4)}
+        itemKey="key"
+        renderItem={renderItem}
+        prefix="Prefix"
+        maxCount="responsive"
+      />,
+    );
+    const getStyle = window.getComputedStyle.bind(window);
+    const spy = jest
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation(el => {
+        const style = getStyle(el);
+        if (el.classList.contains('rc-overflow-item-prefix')) {
+          // A flex auto margin can resolve to the spare space before items appear.
+          Object.defineProperty(style, 'marginLeft', { value: '120px' });
+        }
+        return style;
+      });
+    try {
+      await wrapper.initSize(140, 20);
+      expect(wrapper.findItems().at(3).props().display).toBeTruthy();
+      expect(wrapper.findRest().props().display).toBeFalsy();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('basic', async () => {
     const wrapper = mount(
       <Overflow<ItemType>

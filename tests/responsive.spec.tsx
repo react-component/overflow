@@ -28,6 +28,26 @@ describe('Overflow.Responsive', () => {
     jest.useRealTimers();
   });
 
+  it.each([99, 100])('includes horizontal margins at width %i', async width => {
+    const wrapper = mount(
+      <Overflow<ItemType>
+        data={getData(4)}
+        itemKey="key"
+        maxCount="responsive"
+        renderRawItem={item => (
+          <Overflow.Item style={{ marginLeft: 1.5, marginRight: 3.5 }}>
+            {item.label}
+          </Overflow.Item>
+        )}
+      />,
+    );
+
+    // Each item occupies 25px. At 99px only three and the 20px rest indicator fit.
+    await wrapper.initSize(width, 20);
+    expect(wrapper.findItems().at(3).props().display).toBe(width === 100);
+    expect(wrapper.findRest().props().display).toBe(width === 99);
+  });
+
   it('basic', async () => {
     const wrapper = mount(
       <Overflow<ItemType>

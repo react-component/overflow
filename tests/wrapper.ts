@@ -220,7 +220,7 @@ export function mount(element: React.ReactElement): MountWrapper {
       const target = getOverflow();
 
       if (target) {
-        setElementSize(target, { clientWidth });
+        setElementSize(target, { clientWidth, offsetWidth: clientWidth });
         act(() => {
           onResize([{ target } as any]);
         });

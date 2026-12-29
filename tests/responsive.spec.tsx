@@ -49,6 +49,29 @@ describe('Overflow.Responsive', () => {
     ).toBeTruthy();
   });
 
+  it('reuses widths when numeric keys become strings', async () => {
+    const data = getData(3).map((item, key) => ({ ...item, key }));
+    const wrapper = mount(
+      <Overflow<ItemType>
+        data={data}
+        itemKey="key"
+        renderItem={renderItem}
+        maxCount="responsive"
+      />,
+    );
+    await wrapper.initSize(40, 20);
+    expect(wrapper.findRest().text()).toBe('+ 2 ...');
+
+    // React reuses the hidden items, so only the container reports a resize.
+    wrapper.setProps({
+      data: data.map(item => ({ ...item, key: String(item.key) })),
+    });
+    await wrapper.triggerResize(60);
+
+    expect(wrapper.findItems().last().props().display).toBe(true);
+    expect(wrapper.findRest().props().display).toBe(false);
+  });
+
   it('only one', async () => {
     const wrapper = mount(
       <Overflow<ItemType>

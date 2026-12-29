@@ -85,9 +85,10 @@ function Overflow<ItemType = any>(
   );
   const mergedContainerWidth = containerWidth || 0;
 
+  // React reuses the same element for keys like 1 and '1'.
   const [itemWidths, setItemWidths] = useEffectState(
     notifyEffectUpdate,
-    new Map<React.Key, number>(),
+    new Map<string, number>(),
   );
 
   const [prevRestWidth, setPrevRestWidth] = useEffectState<number>(
@@ -222,9 +223,9 @@ function Overflow<ItemType = any>(
       const clone = new Map(origin);
 
       if (width === null) {
-        clone.delete(key);
+        clone.delete(String(key));
       } else {
-        clone.set(key, width);
+        clone.set(String(key), width);
       }
       return clone;
     });
@@ -245,7 +246,7 @@ function Overflow<ItemType = any>(
 
   // ================================ Effect ================================
   function getItemWidth(index: number) {
-    return itemWidths.get(getKey(mergedData[index], index));
+    return itemWidths.get(String(getKey(mergedData[index], index)));
   }
 
   useLayoutEffect(() => {
